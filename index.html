@@ -43,6 +43,7 @@ header{padding:22px 2px 18px;display:flex;justify-content:space-between;align-it
 <select id="sortFilter"><option value="new">Сначала новые</option><option value="discount">По скидке</option></select>
 </div>
 <div class="sectionhead"><h2>Предложения</h2><span class="muted" id="resultCount"></span></div>
+<p class="notice" id="feedStatus">Загрузка общей базы...</p>
 <div id="offers"></div>
 
 <section class="addbox">
@@ -61,15 +62,33 @@ header{padding:22px 2px 18px;display:flex;justify-content:space-between;align-it
 <p class="notice">Важно: промокоды могут зависеть от аккаунта, региона, продавца, состава корзины и минимальной суммы заказа. Метка «Проверен» означает, что пользователь подтвердил применение кода; это не гарантия для всех покупателей.</p>
 <div class="footer">PROMO FINDER BY · бесплатная стартовая версия</div>
 <script>
-const KEY='promoFinderBY.v1';
-let offers=JSON.parse(localStorage.getItem(KEY)||'[]');
+const KEY='promoFinderBY.local.v2';
+let localOffers=JSON.parse(localStorage.getItem(KEY)||'[]');
+let sharedOffers=[];
+let offers=[];
 let market='all';
 const $=id=>document.getElementById(id);
-function save(){localStorage.setItem(KEY,JSON.stringify(offers));render()}
+function combineOffers(){offers=[...sharedOffers,...localOffers]}
+function save(){localStorage.setItem(KEY,JSON.stringify(localOffers));combineOffers();render()}
+async function loadSharedOffers(){
+ try{
+  const response=await fetch('./offers.json?ts='+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw new Error('feed unavailable');
+  const data=await response.json();
+  sharedOffers=Array.isArray(data.offers)?data.offers:[];
+  combineOffers();
+  $('feedStatus').textContent=data.updated_at?'Общая база обновлена: '+new Date(data.updated_at).toLocaleString('ru-RU'):'Общая база подключена';
+  render();
+ }catch(error){
+  combineOffers();
+  $('feedStatus').textContent='Не удалось загрузить общую базу; локальные записи доступны';
+  render();
+ }
+}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){
  const q=$('query').value.trim().toLowerCase(), sf=$('statusFilter').value, sort=$('sortFilter').value;
- let list=offers.filter(o=>(market==='all'||o.market===market)&&(!q||[o.code,o.desc,o.market].join(' ').toLowerCase().includes(q))&&(sf==='all'||(sf==='verified'?o.verified:!o.verified)));
+ let list=offers.filter(o=>(!o.expiry||new Date(o.expiry+'T23:59:59')>=new Date())&&(market==='all'||o.market===market)&&(!q||[o.code,o.desc,o.market].join(' ').toLowerCase().includes(q))&&(sf==='all'||(sf==='verified'?o.verified:!o.verified)));
  if(sort==='discount') list.sort((a,b)=>(parseFloat(b.discount)||0)-(parseFloat(a.discount)||0)); else list.sort((a,b)=>b.created-a.created);
  $('totalCount').textContent=offers.length; $('verifiedCount').textContent=offers.filter(o=>o.verified).length; $('resultCount').textContent=list.length+' шт.';
  if(!list.length){$('offers').innerHTML='<div class="empty">Пока предложений нет.<br>Добавь найденный промокод вручную или измени фильтры.<br><br><span style="color:#c3d1ec">Мы не показываем случайные или выдуманные коды.</span></div>';return}
@@ -87,7 +106,7 @@ $('clearSearch').onclick=()=>{$('query').value='';$('statusFilter').value='all';
 $('addOffer').onclick=()=>{
  const code=$('newCode').value.trim().toUpperCase(), desc=$('newDesc').value.trim();
  if(!code){alert('Введи промокод.');return}
- offers.push({id:Date.now(),market:$('newMarket').value,discount:$('newDiscount').value.trim(),code,desc,expiry:$('newExpiry').value,source:$('newSource').value.trim(),verified:false,created:Date.now()});
+ localOffers.push({id:Date.now(),market:$('newMarket').value,discount:$('newDiscount').value.trim(),code,desc,expiry:$('newExpiry').value,source:$('newSource').value.trim(),verified:false,created:Date.now(),origin:'local'});
  ['newDiscount','newCode','newDesc','newExpiry','newSource'].forEach(id=>$(id).value='');save();
 };
 $('offers').addEventListener('click',async e=>{
@@ -96,6 +115,7 @@ $('offers').addEventListener('click',async e=>{
  const d=e.target.closest('[data-delete]');if(d&&confirm('Удалить это предложение?')){offers=offers.filter(x=>x.id!=d.dataset.delete);save()}
 });
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-render();
+combineOffers();
+loadSharedOffers();
 </script>
 </body></html>
