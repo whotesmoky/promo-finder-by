@@ -71,18 +71,40 @@ let market='all';
 const $=id=>document.getElementById(id);
 function combineOffers(){offers=[...sharedOffers,...localOffers]}
 function save(){localStorage.setItem(KEY,JSON.stringify(localOffers));combineOffers();render()}
+const SUPABASE_URL='https://spbcqifdxeejrchteneg.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_8-tkweu86sql5JSfP8K2og_6Riz9cy3';
 async function loadSharedOffers(){
  try{
-  const response=await fetch('./offers.json?ts='+Date.now(),{cache:'no-store'});
-  if(!response.ok)throw new Error('feed unavailable');
-  const data=await response.json();
-  sharedOffers=Array.isArray(data.offers)?data.offers:[];
+  const response=await fetch(SUPABASE_URL+'/rest/v1/offers?select=*&order=created_at.desc',{
+   headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+SUPABASE_PUBLISHABLE_KEY},
+   cache:'no-store'
+  });
+  if(!response.ok)throw new Error('Supabase HTTP '+response.status);
+  const rows=await response.json();
+  sharedOffers=rows.map(row=>({
+   id:row.id,
+   market:row.marketplace==='wildberries'?'wb':'ozon',
+   discount:row.discount||'',
+   code:row.code,
+   desc:row.description||'',
+   expiry:row.expires_at?new Date(row.expires_at).toISOString().slice(0,10):'',
+   source:row.url||'',
+   verified:false,
+   created:row.created_at?new Date(row.created_at).getTime():Date.now(),
+   origin:'shared'
+  }));
   combineOffers();
-  $('feedStatus').textContent=data.updated_at?'Общая база обновлена: '+new Date(data.updated_at).toLocaleString('ru-RU'):'Общая база подключена';
+  $('feedStatus').textContent='Общая база Supabase подключена · записей: '+sharedOffers.length;
   render();
  }catch(error){
+  try{
+   const response=await fetch('./offers.json?ts='+Date.now(),{cache:'no-store'});
+   if(!response.ok)throw new Error('fallback unavailable');
+   const data=await response.json();
+   sharedOffers=Array.isArray(data.offers)?data.offers:[];
+  }catch(fallbackError){sharedOffers=[]}
   combineOffers();
-  $('feedStatus').textContent='Не удалось загрузить общую базу; локальные записи доступны';
+  $('feedStatus').textContent='Supabase пока недоступен; показан резервный список. Локальные записи доступны.';
   render();
  }
 }
@@ -98,7 +120,7 @@ function render(){
  <div class="discount">${esc(o.discount||'Акция')}</div><div class="desc">${esc(o.desc||'Условия не указаны')}</div>
  <div class="codebar"><span class="code">${esc(o.code)}</span><button class="copy" data-copy="${esc(o.code)}">Копировать</button></div>
  <div class="meta"><span>Добавлен: ${new Date(o.created).toLocaleDateString('ru-RU')}</span>${o.expiry?`<span>До: ${new Date(o.expiry+'T00:00:00').toLocaleDateString('ru-RU')}</span>`:''}${o.source?`<a class="source" href="${esc(o.source)}" target="_blank" rel="noopener">Источник ↗</a>`:''}</div>
- <div class="meta"><button class="danger" data-verify="${o.id}">${o.verified?'Снять отметку проверки':'Отметить как проверенный'}</button><button class="danger" data-delete="${o.id}">Удалить</button></div>
+ ${o.origin==='shared'?'<div class="meta"><span>Общая база</span></div>':`<div class="meta"><button class="danger" data-verify="${o.id}">${o.verified?'Снять отметку проверки':'Отметить как проверенный'}</button><button class="danger" data-delete="${o.id}">Удалить</button></div>`}
  </article>`).join('');
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');market=b.dataset.market;render()}));
