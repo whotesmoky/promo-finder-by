@@ -14,7 +14,7 @@ h1{font-size:25px;margin:10px 0 6px}.muted{color:var(--muted);font-size:13px;lin
 label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}input,textarea{width:100%;background:#111a2d;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--text);font:inherit;min-width:0}textarea{min-height:72px;resize:vertical}
 button{border:0;border-radius:11px;padding:12px 15px;font:inherit;font-weight:800;cursor:pointer}.primary{background:linear-gradient(100deg,var(--blue),var(--purple));color:white}.secondary{background:#263451;color:#e5edff}.reject{background:#442b35;color:#ffc2c2}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
 #status{margin-top:10px;font-size:13px;line-height:1.5}.error{color:var(--red)}.success{color:var(--green)}
-.toprow{display:flex;justify-content:space-between;gap:8px;align-items:center}.market{font-weight:900}.oz{color:#82b5ff}.wb{color:#e6a1ed}.tag{font-size:11px;color:#ffda8b;background:#3a3020;padding:5px 8px;border-radius:20px}
+.toprow{display:flex;justify-content:space-between;gap:8px;align-items:center}.market{font-weight:900}.oz{color:#82b5ff}.wb{color:#e6a1ed}.tag{font-size:11px;color:#ffda8b;background:#3a3020;padding:5px 8px;border-radius:20px}.region{font-size:11px;color:#b8d5ff;background:#263451;padding:5px 8px;border-radius:20px;margin-left:6px}
 .candidate h3{font-size:16px;line-height:1.4;margin:12px 0 8px}.snippet{font-size:13px;line-height:1.5;color:#c4cde0;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:10px}.source{font-size:12px;display:inline-block;margin-bottom:12px;overflow-wrap:anywhere}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fields .wide{grid-column:1/-1}.empty{padding:24px;text-align:center;border:1px dashed #354463;border-radius:15px;color:var(--muted);line-height:1.5}
 @media(max-width:520px){.fields{grid-template-columns:1fr}.fields .wide{grid-column:auto}.actions button{min-width:100%}}
@@ -23,7 +23,7 @@ button{border:0;border-radius:11px;padding:12px 15px;font:inherit;font-weight:80
 <body>
 <header><div class="brand">PROMO <span>FINDER</span> BY</div><a class="back" href="./index.html">← На главную</a></header>
 <h1>Проверка публикаций</h1>
-<p class="muted">Здесь находятся найденные материалы. Одобряй только те промокоды, которые удалось проверить вручную. Одобрение добавит код в общую базу сайта.</p>
+<p class="muted">Здесь находятся найденные материалы. Одобряй только те промокоды, которые удалось проверить вручную. Российские коды могут не работать в Беларуси. Одобрение добавит код в общую базу сайта.</p>
 <section class="panel">
 <label for="adminPassword">Пароль администратора</label>
 <input id="adminPassword" type="password" autocomplete="off" placeholder="Введи свой пароль">
@@ -63,6 +63,7 @@ function render(){
   const card=document.createElement("article");card.className="candidate";
   const top=document.createElement("div");top.className="toprow";card.appendChild(top);
   addText(top,"span","market "+(item.marketplace==="ozon"?"oz":"wb"),item.marketplace==="ozon"?"OZON":"WILDBERRIES");
+  addText(top,"span","region",item.market_region==="RU"?"РОССИЯ":item.market_region==="BY"?"БЕЛАРУСЬ":"РЕГИОН НЕИЗВЕСТЕН");
   addText(top,"span","tag","Ожидает проверки");
   addText(card,"h3","",item.title);
   if(item.snippet)addText(card,"p","snippet",item.snippet);
