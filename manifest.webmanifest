@@ -1,0 +1,10 @@
+{
+  "name": "PROMO FINDER BY",
+  "short_name": "Promo Finder",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#111827",
+  "lang": "ru",
+  "description": "Поиск и учёт промокодов Ozon и Wildberries для Беларуси"
+}
