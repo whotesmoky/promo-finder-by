@@ -1,0 +1,51 @@
+name: Maintain promo offers
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  prune-expired:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Remove expired offers
+        run: |
+          python - <<'PY'
+          import json
+          from datetime import date, datetime, timezone
+          from pathlib import Path
+
+          path = Path("offers.json")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          today = date.today().isoformat()
+          before = len(data.get("offers", []))
+          data["offers"] = [
+              item for item in data.get("offers", [])
+              if not item.get("expiry") or item["expiry"] >= today
+          ]
+          removed = before - len(data["offers"])
+          if removed:
+              data["updated_at"] = datetime.now(timezone.utc).isoformat()
+              path.write_text(
+                  json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+                  encoding="utf-8"
+              )
+          print(f"Removed {removed} expired offer(s).")
+          PY
+      - name: Commit changes if needed
+        run: |
+          if ! git diff --quiet -- offers.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add offers.json
+            git commit -m "Remove expired promo offers"
+            git push
+          else
+            echo "No expired offers to remove."
+          fi
