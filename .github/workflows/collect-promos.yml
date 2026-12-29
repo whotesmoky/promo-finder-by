@@ -1,0 +1,30 @@
+name: Collect promo candidates
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "13 */6 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Collect public promo mentions
+        env:
+          PROMO_ADMIN_PASSWORD: ${{ secrets.PROMO_ADMIN_PASSWORD }}
+        run: |
+          if [ -z "$PROMO_ADMIN_PASSWORD" ]; then
+            echo "Missing repository secret PROMO_ADMIN_PASSWORD"
+            exit 1
+          fi
+
+          curl --fail-with-body --silent --show-error \
+            --max-time 40 \
+            -X POST \
+            "https://spbcqifdxeejrchteneg.supabase.co/functions/v1/collect-promos" \
+            -H "Content-Type: application/json" \
+            -H "x-admin-password: $PROMO_ADMIN_PASSWORD" \
+            --data '{}'
