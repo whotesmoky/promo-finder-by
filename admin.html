@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>Модерация — PROMO FINDER BY</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c30;--line:#293653;--text:#f7f8fc;--muted:#9aa8c2;--blue:#4f8cff;--purple:#a879ff;--green:#42d39b;--red:#ff9292}
+*{box-sizing:border-box}body{margin:0 auto;padding:20px 16px 40px;max-width:760px;min-height:100vh;background:radial-gradient(circle at 85% -5%,#26365e 0,transparent 35%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.brand{font-weight:900;letter-spacing:1px}.brand span{color:#8eafff}a{color:#9dbdff}.back{font-size:13px}
+h1{font-size:25px;margin:10px 0 6px}.muted{color:var(--muted);font-size:13px;line-height:1.5}
+.panel,.candidate{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:14px 0}
+label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}input,textarea{width:100%;background:#111a2d;border:1px solid var(--line);border-radius:11px;padding:12px;color:var(--text);font:inherit;min-width:0}textarea{min-height:72px;resize:vertical}
+button{border:0;border-radius:11px;padding:12px 15px;font:inherit;font-weight:800;cursor:pointer}.primary{background:linear-gradient(100deg,var(--blue),var(--purple));color:white}.secondary{background:#263451;color:#e5edff}.reject{background:#442b35;color:#ffc2c2}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+#status{margin-top:10px;font-size:13px;line-height:1.5}.error{color:var(--red)}.success{color:var(--green)}
+.toprow{display:flex;justify-content:space-between;gap:8px;align-items:center}.market{font-weight:900}.oz{color:#82b5ff}.wb{color:#e6a1ed}.tag{font-size:11px;color:#ffda8b;background:#3a3020;padding:5px 8px;border-radius:20px}
+.candidate h3{font-size:16px;line-height:1.4;margin:12px 0 8px}.snippet{font-size:13px;line-height:1.5;color:#c4cde0;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:10px}.source{font-size:12px;display:inline-block;margin-bottom:12px;overflow-wrap:anywhere}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fields .wide{grid-column:1/-1}.empty{padding:24px;text-align:center;border:1px dashed #354463;border-radius:15px;color:var(--muted);line-height:1.5}
+@media(max-width:520px){.fields{grid-template-columns:1fr}.fields .wide{grid-column:auto}.actions button{min-width:100%}}
+</style>
+</head>
+<body>
+<header><div class="brand">PROMO <span>FINDER</span> BY</div><a class="back" href="./index.html">← На главную</a></header>
+<h1>Проверка публикаций</h1>
+<p class="muted">Здесь находятся найденные материалы. Одобряй только те промокоды, которые удалось проверить вручную. Одобрение добавит код в общую базу сайта.</p>
+<section class="panel">
+<label for="adminPassword">Пароль администратора</label>
+<input id="adminPassword" type="password" autocomplete="off" placeholder="Введи свой пароль">
+<div class="actions">
+<button class="primary" id="load">Открыть список</button>
+<button class="secondary" id="logout" type="button">Очистить пароль</button>
+</div>
+<div id="status" class="muted">Для просмотра публикаций введи пароль администратора.</div>
+</section>
+<div class="toprow"><strong>Ожидают проверки</strong><span id="count" class="muted"></span></div>
+<div id="candidates"></div>
+<script>
+const API="https://spbcqifdxeejrchteneg.supabase.co/functions/v1/admin-moderate-promos";
+const KEY="sb_publishable_8-tkweu86sql5JSfP8K2og_6Riz9cy3";
+const $=id=>document.getElementById(id);
+let candidates=[];
+function setStatus(message,kind="muted"){const el=$("status");el.className=kind;el.textContent=message}
+function password(){return $("adminPassword").value}
+async function request(method,body){
+ const response=await fetch(API,{method,headers:{apikey:KEY,"Content-Type":"application/json","x-admin-password":password()},body:body?JSON.stringify(body):undefined,cache:"no-store"});
+ const data=await response.json().catch(()=>({error:"Сервер вернул непонятный ответ"}));
+ if(!response.ok)throw new Error(data.error||("Ошибка "+response.status));
+ return data;
+}
+function addText(parent,tag,cls,value){const el=document.createElement(tag);if(cls)el.className=cls;el.textContent=value||"";parent.appendChild(el);return el}
+function makeField(parent,labelText,type,value,wide=false){
+ const wrap=document.createElement("div");if(wide)wrap.className="wide";
+ addText(wrap,"label","",labelText);
+ const el=type==="textarea"?document.createElement("textarea"):document.createElement("input");
+ if(type!=="textarea")el.type=type;
+ el.value=value||"";wrap.appendChild(el);parent.appendChild(wrap);return el;
+}
+function render(){
+ const root=$("candidates");root.replaceChildren();$("count").textContent=candidates.length+" шт.";
+ if(!candidates.length){addText(root,"div","empty","Новых публикаций на проверку нет. Когда сборщик найдёт материалы, они появятся здесь.");return}
+ for(const item of candidates){
+  const card=document.createElement("article");card.className="candidate";
+  const top=document.createElement("div");top.className="toprow";card.appendChild(top);
+  addText(top,"span","market "+(item.marketplace==="ozon"?"oz":"wb"),item.marketplace==="ozon"?"OZON":"WILDBERRIES");
+  addText(top,"span","tag","Ожидает проверки");
+  addText(card,"h3","",item.title);
+  if(item.snippet)addText(card,"p","snippet",item.snippet);
+  if(item.source_url){try{const u=new URL(item.source_url);if(u.protocol==="https:"||u.protocol==="http:"){const a=addText(card,"a","source","Источник: "+(item.source_domain||u.hostname)+" ↗");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer"}}catch{}}
+  const fields=document.createElement("div");fields.className="fields";card.appendChild(fields);
+  const code=makeField(fields,"Промокод (обязательно)","text",item.code||"");
+  const discount=makeField(fields,"Скидка (если известна)","text","");
+  const description=makeField(fields,"Описание и условия","textarea",[item.title,item.snippet].filter(Boolean).join(" ").slice(0,500),true);
+  const expiry=makeField(fields,"Действует до (если известно)","date","");
+  const actions=document.createElement("div");actions.className="actions";card.appendChild(actions);
+  const approve=document.createElement("button");approve.className="primary";approve.textContent="Одобрить и опубликовать";
+  const reject=document.createElement("button");reject.className="reject";reject.textContent="Отклонить";
+  actions.append(approve,reject);
+  approve.onclick=async()=>{if(!password()){setStatus("Сначала введи пароль администратора.","error");return}if(!code.value.trim()){code.focus();setStatus("Укажи код только если он действительно найден в источнике и проверен.","error");return}
+   approve.disabled=true;reject.disabled=true;approve.textContent="Публикация...";
+   try{await request("POST",{action:"approve",id:item.id,code:code.value,discount:discount.value,description:description.value,expires_at:expiry.value});setStatus("Промокод добавлен в общую базу.","success");await loadCandidates(false)}
+   catch(error){setStatus(error.message,"error");approve.disabled=false;reject.disabled=false;approve.textContent="Одобрить и опубликовать"}
+  };
+  reject.onclick=async()=>{if(!password())return; if(!confirm("Отклонить эту публикацию?"))return;approve.disabled=true;reject.disabled=true;
+   try{await request("POST",{action:"reject",id:item.id});setStatus("Публикация отклонена.","success");await loadCandidates(false)}
+   catch(error){setStatus(error.message,"error");approve.disabled=false;reject.disabled=false}
+  };
+  root.appendChild(card);
+ }
+}
+async function loadCandidates(showLoading=true){
+ if(!password()){setStatus("Введи пароль администратора.","error");return}
+ if(showLoading)setStatus("Загружаю публикации...");
+ $("load").disabled=true;
+ try{const data=await request("GET");candidates=Array.isArray(data.candidates)?data.candidates:[];render();setStatus("Список загружен. Перед публикацией проверь код и условия.","success")}
+ catch(error){setStatus(error.message,"error");$("candidates").replaceChildren();$("count").textContent=""}
+ finally{$("load").disabled=false}
+}
+$("load").addEventListener("click",()=>loadCandidates());
+$("logout").addEventListener("click",()=>{$("adminPassword").value="";candidates=[];render();setStatus("Пароль очищен. Для входа введи его снова.")});
+</script>
+</body>
+</html>
