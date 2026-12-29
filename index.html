@@ -58,7 +58,7 @@ header{padding:22px 2px 18px;display:flex;justify-content:space-between;align-it
 <div class="wide"><label>Ссылка на источник</label><input id="newSource" type="url" placeholder="https://..."></div>
 </div>
 <button class="primary" id="addOffer" type="button">Сохранить предложение</button>
-<p class="notice">Ручные добавления пока сохраняются только в этом браузере на этом устройстве и не попадают в общую базу сайта. Новый код получает статус «Нужно проверить», пока его применение не подтверждено.</p>
+<p class="notice">Добавление в общую базу доступно администратору по паролю. Новый код получает статус «Нужно проверить», пока его применение не подтверждено.</p>
 </section>
 <p class="notice">Важно: промокоды могут зависеть от аккаунта, региона, продавца, состава корзины и минимальной суммы заказа. Метка «Проверен» означает, что пользователь подтвердил применение кода; это не гарантия для всех покупателей.</p>
 <div class="footer">PROMO FINDER BY · бесплатная стартовая версия</div>
@@ -126,15 +126,32 @@ function render(){
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');market=b.dataset.market;render()}));
 $('query').addEventListener('input',render);$('statusFilter').addEventListener('change',render);$('sortFilter').addEventListener('change',render);
 $('clearSearch').onclick=()=>{$('query').value='';$('statusFilter').value='all';$('sortFilter').value='new';render()};
-$('addOffer').onclick=()=>{
- const code=$('newCode').value.trim().toUpperCase(), desc=$('newDesc').value.trim();
+$('addOffer').onclick=async()=>{
+ const code=$('newCode').value.trim().toUpperCase();
  if(!code){alert('Введи промокод.');$('newCode').focus();return}
+ const adminPassword=prompt('Введите пароль администратора для добавления предложения в общую базу:');
+ if(adminPassword===null||!adminPassword)return;
+ const button=$('addOffer'); button.disabled=true; button.textContent='Сохранение...';
  try{
-  localOffers.push({id:Date.now(),market:$('newMarket').value,discount:$('newDiscount').value.trim(),code,desc,expiry:$('newExpiry').value,source:$('newSource').value.trim(),verified:false,created:Date.now(),origin:'local'});
-  save();
+  const response=await fetch(SUPABASE_URL+'/functions/v1/admin-add-offer',{
+   method:'POST',
+   headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json','x-admin-password':adminPassword},
+   body:JSON.stringify({
+    marketplace:$('newMarket').value==='wb'?'wildberries':'ozon',
+    code,
+    discount:$('newDiscount').value.trim(),
+    description:$('newDesc').value.trim(),
+    expires_at:$('newExpiry').value,
+    url:$('newSource').value.trim()
+   })
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||'Ошибка '+response.status);
   ['newDiscount','newCode','newDesc','newExpiry','newSource'].forEach(id=>$(id).value='');
-  alert('Предложение сохранено в этом браузере.');
- }catch(error){alert('Не удалось сохранить. Проверь настройки хранилища браузера.')}
+  await loadSharedOffers();
+  alert('Предложение добавлено в общую базу!');
+ }catch(error){alert('Не удалось сохранить: '+error.message)}
+ finally{button.disabled=false;button.textContent='Сохранить предложение'}
 };
 $('offers').addEventListener('click',async e=>{
  const c=e.target.closest('[data-copy]');if(c){try{await navigator.clipboard.writeText(c.dataset.copy);c.textContent='Скопировано!';setTimeout(()=>c.textContent='Копировать',1300)}catch{alert('Не удалось скопировать. Код: '+c.dataset.copy)}}
