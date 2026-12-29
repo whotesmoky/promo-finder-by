@@ -70,9 +70,9 @@ function render(){
   if(item.source_url){try{const u=new URL(item.source_url);if(u.protocol==="https:"||u.protocol==="http:"){const a=addText(card,"a","source","Источник: "+(item.source_domain||u.hostname)+" ↗");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer"}}catch{}}
   const fields=document.createElement("div");fields.className="fields";card.appendChild(fields);
   const code=makeField(fields,"Промокод (обязательно)","text",item.code||"");
-  const discount=makeField(fields,"Скидка (если известна)","text","");
-  const description=makeField(fields,"Описание и условия","textarea",[item.title,item.snippet].filter(Boolean).join(" ").slice(0,500),true);
-  const expiry=makeField(fields,"Действует до (если известно)","date","");
+  const discount=makeField(fields,"Скидка (если известна)","text",item.discount||"");
+  const description=makeField(fields,"Описание и условия","textarea",item.description||[item.title,item.snippet].filter(Boolean).join(" ").slice(0,500),true);
+  const expiry=makeField(fields,"Действует до (если известно)","date",item.expires_at?String(item.expires_at).slice(0,10):"");
   const actions=document.createElement("div");actions.className="actions";card.appendChild(actions);
   const approve=document.createElement("button");approve.className="primary";approve.textContent="Одобрить и опубликовать";
   const reject=document.createElement("button");reject.className="reject";reject.textContent="Отклонить";
