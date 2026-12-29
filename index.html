@@ -11,7 +11,7 @@
 <title>PROMO FINDER BY</title>
 <style>
 :root{--bg:#0b1020;--panel:#141c30;--panel2:#1b2740;--text:#f7f8fc;--muted:#9aa8c2;--blue:#4f8cff;--purple:#a879ff;--green:#42d39b;--yellow:#ffc857;--line:#293653}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% -5%,#26365e 0,transparent 35%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom));max-width:760px;margin:auto}
+*{box-sizing:border-box}html{min-height:100%;background:#0b1020}body{min-height:100vh;margin:0;background-color:var(--bg);background-image:radial-gradient(circle at 85% -5%,#26365e 0,transparent 35%);background-repeat:no-repeat;background-size:100% 720px;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom));max-width:760px;margin:auto}
 header{padding:22px 2px 18px;display:flex;justify-content:space-between;align-items:center}.brand{font-weight:900;letter-spacing:1.2px;font-size:19px}.brand span{color:#8eafff}.region{font-size:12px;color:#d4def2;background:#263451;padding:8px 11px;border-radius:20px}
 .hero{background:linear-gradient(130deg,#263f79,#503a85);padding:20px;border-radius:22px;margin-bottom:16px;box-shadow:0 12px 35px #0005}.hero h1{font-size:25px;line-height:1.12;margin:0 0 8px}.hero p{margin:0;color:#e0e7ff;font-size:13px;line-height:1.5}.stats{display:flex;gap:10px;margin-top:16px}.stat{background:#ffffff18;border:1px solid #ffffff20;border-radius:13px;padding:10px 12px;flex:1}.stat b{font-size:20px;display:block}.stat small{color:#d7def6;font-size:11px}
 .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:12px 6px;border-radius:13px;font-weight:700}.tab.active{background:#263e70;border-color:#527fda;color:white}
@@ -57,7 +57,7 @@ header{padding:22px 2px 18px;display:flex;justify-content:space-between;align-it
 <div><label>Ссылка на источник</label><input id="newSource" type="url" placeholder="https://..."></div>
 </div>
 <button class="primary" id="addOffer">Сохранить предложение</button>
-<p class="notice">Добавленные вручную предложения сохраняются только в этом браузере на этом устройстве. Новый код получает статус «Нужно проверить», пока ты не подтвердил его в корзине.</p>
+<p class="notice">Ручные добавления пока сохраняются только в этом браузере на этом устройстве и не попадают в общую базу сайта. Новый код получает статус «Нужно проверить», пока его применение не подтверждено.</p>
 </section>
 <p class="notice">Важно: промокоды могут зависеть от аккаунта, региона, продавца, состава корзины и минимальной суммы заказа. Метка «Проверен» означает, что пользователь подтвердил применение кода; это не гарантия для всех покупателей.</p>
 <div class="footer">PROMO FINDER BY · бесплатная стартовая версия</div>
