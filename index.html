@@ -56,6 +56,7 @@ header{padding:22px 2px 18px;display:flex;justify-content:space-between;align-it
 <div class="wide"><label>Описание и условия</label><input id="newDesc" placeholder="На какие товары действует"></div>
 <div class="wide"><label>Срок действия</label><input id="newExpiry" type="date"></div>
 <div class="wide"><label>Ссылка на источник</label><input id="newSource" type="url" placeholder="https://..."></div>
+<div class="wide"><label>Пароль администратора</label><input id="adminPassword" type="password" placeholder="Только для администратора" autocomplete="off"></div>
 </div>
 <button class="primary" id="addOffer" type="button">Сохранить предложение</button>
 <p class="notice">Добавление в общую базу доступно администратору по паролю. Новый код получает статус «Нужно проверить», пока его применение не подтверждено.</p>
@@ -129,8 +130,8 @@ $('clearSearch').onclick=()=>{$('query').value='';$('statusFilter').value='all';
 $('addOffer').onclick=async()=>{
  const code=$('newCode').value.trim().toUpperCase();
  if(!code){alert('Введи промокод.');$('newCode').focus();return}
- const adminPassword=prompt('Введите пароль администратора для добавления предложения в общую базу:');
- if(adminPassword===null||!adminPassword)return;
+ const adminPassword=$('adminPassword').value;
+ if(!adminPassword){alert('Введи пароль администратора.');$('adminPassword').focus();return;}
  const button=$('addOffer'); button.disabled=true; button.textContent='Сохранение...';
  try{
   const response=await fetch(SUPABASE_URL+'/functions/v1/admin-add-offer',{
@@ -151,7 +152,7 @@ $('addOffer').onclick=async()=>{
   await loadSharedOffers();
   alert('Предложение добавлено в общую базу!');
  }catch(error){alert('Не удалось сохранить: '+error.message)}
- finally{button.disabled=false;button.textContent='Сохранить предложение'}
+ finally{$('adminPassword').value='';button.disabled=false;button.textContent='Сохранить предложение'}
 };
 $('offers').addEventListener('click',async e=>{
  const c=e.target.closest('[data-copy]');if(c){try{await navigator.clipboard.writeText(c.dataset.copy);c.textContent='Скопировано!';setTimeout(()=>c.textContent='Копировать',1300)}catch{alert('Не удалось скопировать. Код: '+c.dataset.copy)}}
