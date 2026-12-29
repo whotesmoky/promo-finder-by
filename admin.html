@@ -23,7 +23,7 @@ button{border:0;border-radius:11px;padding:12px 15px;font:inherit;font-weight:80
 <body>
 <header><div class="brand">PROMO <span>FINDER</span> BY</div><a class="back" href="./index.html">← На главную</a></header>
 <h1>Проверка публикаций</h1>
-<p class="muted">Здесь находятся найденные материалы. Одобряй только те промокоды, которые удалось проверить вручную. Российские коды могут не работать в Беларуси. Одобрение добавит код в общую базу сайта.</p>
+<p class="muted">Здесь остаются спорные материалы, которые автоматические фильтры не смогли уверенно отобрать. Подтверждённые по структуре предложения из надёжного источника могут появляться на главной автоматически со статусом «Найден · не проверен». Одобрение вручную помечает предложение как проверенное.</p>
 <section class="panel">
 <label for="adminPassword">Пароль администратора</label>
 <input id="adminPassword" type="password" autocomplete="off" placeholder="Введи свой пароль">
@@ -58,7 +58,7 @@ function makeField(parent,labelText,type,value,wide=false){
 }
 function render(){
  const root=$("candidates");root.replaceChildren();$("count").textContent=candidates.length+" шт.";
- if(!candidates.length){addText(root,"div","empty","Новых публикаций на проверку нет. Когда сборщик найдёт материалы, они появятся здесь.");return}
+ if(!candidates.length){addText(root,"div","empty","Нет спорных материалов для ручного разбора. Автоматически отобранные предложения уже публикуются в общей ленте.");return}
  for(const item of candidates){
   const card=document.createElement("article");card.className="candidate";
   const top=document.createElement("div");top.className="toprow";card.appendChild(top);
