@@ -1,4 +1,4 @@
-const CACHE='promo-finder-by-v3';
+const CACHE='promo-finder-by-v4';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./offers.json','./admin.html'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
