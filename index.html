@@ -76,7 +76,8 @@ async function loadSharedOffers(){
    desc:row.description||'',
    expiry:row.expires_at?new Date(row.expires_at).toISOString().slice(0,10):'',
    source:row.url||'',
-   verified:false,
+   verified:row.verification_status==='verified',
+   region:row.market_region||'',
    created:row.created_at?new Date(row.created_at).getTime():Date.now(),
    origin:'shared'
   }));
